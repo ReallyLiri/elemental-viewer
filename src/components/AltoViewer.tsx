@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import TagFilterSection from './TagFilterSection'
 import RegionCrop from './RegionCrop'
 import StringRenderer from './StringRenderer'
+import FocusControls from './FocusControls'
 import { AltoData, PageInfo } from '../types/alto'
 import { parseAltoXML } from '../utils/altoParser'
 import { loadXml } from '../utils/xml.ts'
@@ -162,7 +163,7 @@ const AltoViewer: React.FC = () => {
     )
 
   return (
-    <div className="h-screen flex flex-col">
+    <div className="h-screen flex flex-col overscroll-none">
       <div className="bg-gray-100 p-4 border-b">
         <div className="flex items-center justify-between mb-4">
           <h1 className="text-2xl font-bold">ALTO Viewer</h1>
@@ -209,70 +210,47 @@ const AltoViewer: React.FC = () => {
           </div>
         )}
 
-        {focusControls && (
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <button
-              onClick={handleZoomOut}
-              className="px-2 py-1 text-sm bg-white border rounded hover:bg-gray-50 cursor-pointer"
-              title="Zoom Out"
-            >
-              −
-            </button>
-            <span className="text-sm text-gray-600 min-w-16 text-center">
-              {Math.round(zoomLevel * 100)}%
-            </span>
-            <button
-              onClick={handleZoomIn}
-              className="px-2 py-1 text-sm bg-white border rounded hover:bg-gray-50 cursor-pointer"
-              title="Zoom In"
-            >
-              +
-            </button>
-            <button
-              onClick={handleResetZoom}
-              className="px-2 py-1 text-sm bg-white border rounded hover:bg-gray-50 cursor-pointer"
-              title="Reset Zoom"
-            >
-              Reset
-            </button>
-            <button
-              onClick={toggleMoveMode}
-              className={`px-2 py-1 text-sm border rounded cursor-pointer ${
-                moveMode
-                  ? 'bg-blue-500 text-white hover:bg-blue-600'
-                  : 'bg-white hover:bg-gray-50'
-              }`}
-              title={moveMode ? "Exit Move Mode" : "Enter Move Mode"}
-            >
-              {moveMode ? "Moving" : "Move"}
-            </button>
-          </div>
-        )}
+        <div className="flex items-center justify-center gap-4">
+          {focusControls && (
+            <FocusControls
+              zoomLevel={zoomLevel}
+              moveMode={moveMode}
+              onZoomIn={handleZoomIn}
+              onZoomOut={handleZoomOut}
+              onResetZoom={handleResetZoom}
+              onToggleMoveMode={toggleMoveMode}
+            />
+          )}
 
-        {availablePages.length > 0 && (
-          <div className="flex items-center justify-center gap-2">
-            <button
-              onClick={() => navigateToPage(currentPageIndex - 1)}
-              disabled={currentPageIndex === 0}
-              title="Previous Page"
-              className="px-2 py-1 text-sm bg-white border rounded disabled:opacity-50 cursor-pointer disabled:cursor-default"
-            >
-              ←
-            </button>
-            <span className="text-sm">
-              {availablePages[currentPageIndex]?.name} ({currentPageIndex + 1}{' '}
-              of {availablePages.length})
-            </span>
-            <button
-              onClick={() => navigateToPage(currentPageIndex + 1)}
-              disabled={currentPageIndex === availablePages.length - 1}
-              title="Next Page"
-              className="px-2 py-1 text-sm bg-white border rounded disabled:opacity-50 cursor-pointer disabled:cursor-default"
-            >
-              →
-            </button>
-          </div>
-        )}
+          {focusControls && availablePages.length > 0 && (
+            <div className="w-px h-6 bg-gray-300"></div>
+          )}
+
+          {availablePages.length > 0 && (
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => navigateToPage(currentPageIndex - 1)}
+                disabled={currentPageIndex === 0}
+                title="Previous Page"
+                className="px-2 py-1 text-sm bg-white border rounded disabled:opacity-50 cursor-pointer disabled:cursor-default"
+              >
+                ←
+              </button>
+              <span className="text-sm">
+                {availablePages[currentPageIndex]?.name} ({currentPageIndex + 1}{' '}
+                of {availablePages.length})
+              </span>
+              <button
+                onClick={() => navigateToPage(currentPageIndex + 1)}
+                disabled={currentPageIndex === availablePages.length - 1}
+                title="Next Page"
+                className="px-2 py-1 text-sm bg-white border rounded disabled:opacity-50 cursor-pointer disabled:cursor-default"
+              >
+                →
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="flex-1 flex">
