@@ -1,11 +1,14 @@
 import React from 'react'
-import { Region } from '../types/alto'
+import { Region, Tag } from '../types/alto'
+import { createCroppedImage } from '../utils/crop.ts'
+import { getTagDisplayNames } from '../utils/tagUtils'
 
 interface RegionCropProps {
   region: Region
   imageScale: number
   imageDisplaySize: { width: number; height: number }
   imageSrc: string
+  tags: Record<string, Tag>
 }
 
 const RegionCrop: React.FC<RegionCropProps> = ({
@@ -13,17 +16,34 @@ const RegionCrop: React.FC<RegionCropProps> = ({
   imageScale,
   imageDisplaySize,
   imageSrc,
+  tags,
 }) => {
+  const handleViewFull = async () => {
+    try {
+      await createCroppedImage(
+        imageSrc,
+        region.hpos,
+        region.vpos,
+        region.width,
+        region.height
+      )
+    } catch (error) {
+      console.error('Failed to create cropped image:', error)
+    }
+  }
+
+
   return (
     <div
-      className="absolute overflow-hidden border border-gray-300"
+      className="absolute overflow-hidden border border-gray-300 group"
       style={{
         left: `${region.hpos * imageScale}px`,
         top: `${region.vpos * imageScale}px`,
         width: `${region.width * imageScale}px`,
         height: `${region.height * imageScale}px`,
       }}
-      title={`Region: ${region.type} (${region.tagrefs?.join(', ')})`}
+      title={`Region: ${region.type} (${getTagDisplayNames(region.tagrefs, tags)})`}
+      data-tagrefs={region.tagrefs?.join(' ') || ''}
     >
       <div
         className="absolute"
@@ -38,6 +58,13 @@ const RegionCrop: React.FC<RegionCropProps> = ({
           backgroundRepeat: 'no-repeat',
         }}
       />
+      <button
+        onClick={handleViewFull}
+        className="absolute top-1 right-1 bg-black bg-opacity-50 text-white px-1 py-0.5 text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+        title="View cropped region full size"
+      >
+        ⤴
+      </button>
     </div>
   )
 }

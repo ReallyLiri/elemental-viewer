@@ -134,12 +134,16 @@ export const parseAltoXML = (xmlDoc: Document): AltoData => {
   })
 
   const filteredTags = tags.filter((tag) => usedTagIds.has(tag.id))
+  const tagsRecord = filteredTags.reduce((acc, tag) => {
+    acc[tag.id] = tag
+    return acc
+  }, {} as Record<string, Tag>)
 
   return {
     pageWidth,
     pageHeight,
     imageName,
-    tags: filteredTags,
+    tags: tagsRecord,
     textBlocks,
     regions,
   }

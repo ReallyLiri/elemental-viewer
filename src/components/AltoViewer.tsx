@@ -50,7 +50,7 @@ const AltoViewer: React.FC = () => {
       const parsed = parseAltoXML(xmlDoc)
 
       setAltoData(parsed)
-      setVisibleTags(new Set(parsed.tags.map((tag) => tag.id)))
+      setVisibleTags(new Set(Object.keys(parsed.tags)))
     } catch (err) {
       setError('Failed to load ALTO data')
       console.error(err)
@@ -128,13 +128,13 @@ const AltoViewer: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-40 overflow-y-auto mb-4">
             <TagFilterSection
               title="Region Types"
-              tags={altoData.tags.filter((tag) => tag.type === 'region')}
+              tags={Object.values(altoData.tags).filter((tag) => tag.type === 'region')}
               visibleTags={visibleTags}
               onToggleTag={toggleTag}
             />
             <TagFilterSection
               title="Line Types"
-              tags={altoData.tags.filter((tag) => tag.type === 'type')}
+              tags={Object.values(altoData.tags).filter((tag) => tag.type === 'type')}
               visibleTags={visibleTags}
               onToggleTag={toggleTag}
             />
@@ -211,6 +211,7 @@ const AltoViewer: React.FC = () => {
                         imageScale={imageScale}
                         imageDisplaySize={imageDisplaySize}
                         imageSrc={availablePages[currentPageIndex]?.imagePath}
+                        tags={altoData.tags}
                       />
                     )
                 )}
@@ -226,6 +227,7 @@ const AltoViewer: React.FC = () => {
                               key={str.id}
                               stringElement={str}
                               imageScale={imageScale}
+                              tags={altoData.tags}
                             />
                           )
                       )

@@ -1,14 +1,19 @@
 import React from 'react'
-import { StringElement } from '../types/alto'
+import { StringElement, Tag } from '../types/alto'
+import { getTagDisplayNames } from '../utils/tagUtils'
 
 interface StringRendererProps {
   stringElement: StringElement
   imageScale: number
+  tags: Record<string, Tag>
 }
+
+const MIN_FONT_SIZE_PX = 4
 
 const StringRenderer: React.FC<StringRendererProps> = ({
   stringElement,
   imageScale,
+  tags,
 }) => {
   return (
     <span
@@ -16,10 +21,12 @@ const StringRenderer: React.FC<StringRendererProps> = ({
       style={{
         left: `${stringElement.hpos * imageScale}px`,
         top: `${stringElement.vpos * imageScale}px`,
-        fontSize: `${Math.max((stringElement.height || 12) * imageScale, 8)}px`,
+        height: stringElement.height * imageScale,
+        fontSize: `${Math.max((stringElement.height || 12) * imageScale * 0.7, MIN_FONT_SIZE_PX)}px`,
         lineHeight: 1,
       }}
-      title={`String: ${stringElement.content} (${stringElement.tagrefs?.join(', ')})`}
+      title={`String: ${stringElement.content} (${getTagDisplayNames(stringElement.tagrefs, tags)})`}
+      data-tagrefs={stringElement.tagrefs?.join(' ') || ''}
     >
       {stringElement.content}
     </span>

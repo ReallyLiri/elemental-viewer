@@ -51,7 +51,7 @@ export interface AltoData {
   pageWidth: number;
   pageHeight: number;
   imageName: string;
-  tags: Tag[];
+  tags: Record<string, Tag>;
   textBlocks: TextBlock[];
   regions: Region[];
 }
