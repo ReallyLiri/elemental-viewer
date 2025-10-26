@@ -3,7 +3,7 @@ import React from 'react'
 interface TriStateCheckboxProps {
   state: boolean | null
   onChange: () => void
-  label: string
+  label?: string
   title?: string
 }
 
@@ -27,7 +27,7 @@ export const TriStateCheckbox: React.FC<TriStateCheckboxProps> = ({
         className="form-checkbox"
         title={title}
       />
-      <span>{label}</span>
+      {label && <span>{label}</span>}
     </label>
   )
 }

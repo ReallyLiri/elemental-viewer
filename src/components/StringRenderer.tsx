@@ -22,7 +22,8 @@ const StringRenderer: React.FC<StringRendererProps> = ({
         left: `${stringElement.hpos * imageScale}px`,
         top: `${stringElement.vpos * imageScale}px`,
         height: stringElement.height * imageScale,
-        fontSize: `${Math.max((stringElement.height || 12) * imageScale * 0.7, MIN_FONT_SIZE_PX)}px`,
+        paddingTop: stringElement.height * imageScale * 0.3,
+        fontSize: `${Math.max(stringElement.height * imageScale * 0.7, MIN_FONT_SIZE_PX)}px`,
         lineHeight: 1,
       }}
       title={`String: ${stringElement.content} (${getTagDisplayNames(stringElement.tagrefs, tags)})`}

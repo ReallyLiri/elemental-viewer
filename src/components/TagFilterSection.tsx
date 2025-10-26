@@ -7,7 +7,7 @@ interface TagFilterSectionProps {
   tags: Tag[]
   visibleTags: Set<string>
   onToggleTag: (tagId: string) => void
-  overrideState?: boolean | null
+  overrideState: boolean | null
   onToggleOverride?: () => void
 }
 
