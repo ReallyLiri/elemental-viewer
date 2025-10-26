@@ -1,0 +1,231 @@
+import React, { useState, useEffect, useRef } from 'react'
+import TagFilterSection from './TagFilterSection'
+import RegionCrop from './RegionCrop'
+import StringRenderer from './StringRenderer'
+import { AltoData, PageInfo } from '../types/alto'
+import { parseAltoXML } from '../utils/altoParser'
+import { loadXml } from '../utils/xml.ts'
+import { fetchAvailablePages } from '../utils/pages'
+
+const AltoViewer: React.FC = () => {
+  const [altoData, setAltoData] = useState<AltoData | null>(null)
+  const [visibleTags, setVisibleTags] = useState<Set<string>>(new Set())
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const imageRef = useRef<HTMLImageElement>(null)
+  const [imageScale, setImageScale] = useState(1)
+  const [imageDisplaySize, setImageDisplaySize] = useState({
+    width: 0,
+    height: 0,
+  })
+  const [filtersExpanded, setFiltersExpanded] = useState(true)
+  const [availablePages, setAvailablePages] = useState<PageInfo[]>([])
+  const [currentPageIndex, setCurrentPageIndex] = useState(0)
+
+  useEffect(() => {
+    loadAvailablePages()
+  }, [])
+
+  useEffect(() => {
+    if (availablePages.length > 0) {
+      loadAltoData(availablePages[currentPageIndex])
+    }
+  }, [availablePages, currentPageIndex])
+
+  const loadAvailablePages = async () => {
+    try {
+      const pages = await fetchAvailablePages()
+      setAvailablePages(pages)
+    } catch (err) {
+      setError('Failed to load available pages')
+      console.error(err)
+      setLoading(false)
+    }
+  }
+
+  const loadAltoData = async (page: PageInfo) => {
+    try {
+      setLoading(true)
+      const xmlDoc = await loadXml(page.xmlPath)
+      const parsed = parseAltoXML(xmlDoc)
+
+      setAltoData(parsed)
+      setVisibleTags(new Set(parsed.tags.map((tag) => tag.id)))
+    } catch (err) {
+      setError('Failed to load ALTO data')
+      console.error(err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const navigateToPage = (index: number) => {
+    if (index >= 0 && index < availablePages.length) {
+      setCurrentPageIndex(index)
+    }
+  }
+
+  const handleImageLoad = () => {
+    if (imageRef.current && altoData) {
+      const displayWidth = imageRef.current.clientWidth
+      const displayHeight = imageRef.current.clientHeight
+      const scale = displayWidth / altoData.pageWidth
+
+      setImageScale(scale)
+      setImageDisplaySize({ width: displayWidth, height: displayHeight })
+    }
+  }
+
+  const toggleTag = (tagId: string) => {
+    const newVisibleTags = new Set(visibleTags)
+    if (newVisibleTags.has(tagId)) {
+      newVisibleTags.delete(tagId)
+    } else {
+      newVisibleTags.add(tagId)
+    }
+    setVisibleTags(newVisibleTags)
+  }
+
+  const isElementVisible = (tagrefs?: string[]): boolean => {
+    if (!tagrefs || tagrefs.length === 0) return true
+    return tagrefs.some((tagref) => visibleTags.has(tagref))
+  }
+
+  if (loading)
+    return (
+      <div className="flex justify-center items-center h-screen">
+        Loading...
+      </div>
+    )
+  if (error)
+    return (
+      <div className="flex justify-center items-center h-screen text-red-500">
+        {error}
+      </div>
+    )
+  if (!altoData)
+    return (
+      <div className="flex justify-center items-center h-screen">
+        No data available
+      </div>
+    )
+
+  return (
+    <div className="h-screen flex flex-col">
+      <div className="bg-gray-100 p-4 border-b">
+        <div className="flex items-center justify-between mb-4">
+          <h1 className="text-2xl font-bold">ALTO Viewer</h1>
+          <button
+            onClick={() => setFiltersExpanded(!filtersExpanded)}
+            className="text-sm text-gray-600 hover:text-gray-800 cursor-pointer"
+            title="Toggle filters"
+          >
+            {filtersExpanded ? 'Hide Filters' : 'Show Filters'}
+          </button>
+        </div>
+
+        {filtersExpanded && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-40 overflow-y-auto mb-4">
+            <TagFilterSection
+              title="Region Types"
+              tags={altoData.tags.filter((tag) => tag.type === 'region')}
+              visibleTags={visibleTags}
+              onToggleTag={toggleTag}
+            />
+            <TagFilterSection
+              title="Line Types"
+              tags={altoData.tags.filter((tag) => tag.type === 'type')}
+              visibleTags={visibleTags}
+              onToggleTag={toggleTag}
+            />
+          </div>
+        )}
+
+        {availablePages.length > 0 && (
+          <div className="flex items-center justify-center gap-2">
+            <button
+              onClick={() => navigateToPage(currentPageIndex - 1)}
+              disabled={currentPageIndex === 0}
+              title="Previous Page"
+              className="px-2 py-1 text-sm bg-white border rounded disabled:opacity-50 cursor-pointer disabled:cursor-default"
+            >
+              ←
+            </button>
+            <span className="text-sm">
+              {availablePages[currentPageIndex]?.name} ({currentPageIndex + 1}{' '}
+              of {availablePages.length})
+            </span>
+            <button
+              onClick={() => navigateToPage(currentPageIndex + 1)}
+              disabled={currentPageIndex === availablePages.length - 1}
+              title="Next Page"
+              className="px-2 py-1 text-sm bg-white border rounded disabled:opacity-50 cursor-pointer disabled:cursor-default"
+            >
+              →
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="flex-1 flex">
+        <div className="w-1/2 relative overflow-auto bg-gray-50 p-4">
+          <div className="relative w-full h-full flex items-center justify-center">
+            <img
+              ref={imageRef}
+              src={availablePages[currentPageIndex]?.imagePath}
+              alt="Page"
+              className="max-w-full max-h-full w-auto h-auto"
+              onLoad={handleImageLoad}
+            />
+          </div>
+        </div>
+
+        <div className="w-1/2 relative overflow-auto bg-white p-4">
+          <div className="relative w-full h-full flex items-center justify-center">
+            {imageDisplaySize.width > 0 && (
+              <div
+                className="relative bg-gray-50 border"
+                style={{
+                  width: `${imageDisplaySize.width}px`,
+                  height: `${imageDisplaySize.height}px`,
+                }}
+              >
+                {altoData.regions.map(
+                  (region) =>
+                    isElementVisible(region.tagrefs) && (
+                      <RegionCrop
+                        key={region.id}
+                        region={region}
+                        imageScale={imageScale}
+                        imageDisplaySize={imageDisplaySize}
+                        imageSrc={availablePages[currentPageIndex]?.imagePath}
+                      />
+                    )
+                )}
+
+                {altoData.textBlocks.map((block) =>
+                  block.textLines.map(
+                    (line) =>
+                      isElementVisible(line.tagrefs) &&
+                      line.strings.map(
+                        (str) =>
+                          isElementVisible(str.tagrefs) && (
+                            <StringRenderer
+                              key={str.id}
+                              stringElement={str}
+                              imageScale={imageScale}
+                            />
+                          )
+                      )
+                  )
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default AltoViewer
