@@ -1,8 +1,8 @@
 {
-  "name": "alto-viewer",
+  "name": "elemental-viewer",
   "version": "1.0.0",
   "type": "module",
-  "description": "ALTO XML viewer with OpenSeadragon",
+  "description": "Elemental Viewer",
   "main": "index.js",
   "scripts": {
     "dev": "vite",
