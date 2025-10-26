@@ -6,6 +6,7 @@ import { AltoData, PageInfo } from '../types/alto'
 import { parseAltoXML } from '../utils/altoParser'
 import { loadXml } from '../utils/xml.ts'
 import { fetchAvailablePages } from '../utils/pages'
+import { toggleTriState } from '../utils/triState.ts'
 
 const AltoViewer: React.FC = () => {
   const [altoData, setAltoData] = useState<AltoData | null>(null)
@@ -21,6 +22,8 @@ const AltoViewer: React.FC = () => {
   const [filtersExpanded, setFiltersExpanded] = useState(true)
   const [availablePages, setAvailablePages] = useState<PageInfo[]>([])
   const [currentPageIndex, setCurrentPageIndex] = useState(0)
+  const [regionOverride, setRegionOverride] = useState<boolean | null>(null)
+  const [lineOverride, setLineOverride] = useState<boolean | null>(null)
 
   useEffect(() => {
     loadAvailablePages()
@@ -88,7 +91,26 @@ const AltoViewer: React.FC = () => {
 
   const isElementVisible = (tagrefs?: string[]): boolean => {
     if (!tagrefs || tagrefs.length === 0) return true
+
+    const hasRegionTag = tagrefs.some(
+      (tagref) => altoData?.tags[tagref]?.type === 'region'
+    )
+    const hasLineTag = tagrefs.some(
+      (tagref) => altoData?.tags[tagref]?.type === 'type'
+    )
+
+    if (hasRegionTag && regionOverride !== null) return regionOverride
+    if (hasLineTag && lineOverride !== null) return lineOverride
+
     return tagrefs.some((tagref) => visibleTags.has(tagref))
+  }
+
+  const handleRegionOverride = () => {
+    setRegionOverride(toggleTriState(regionOverride))
+  }
+
+  const handleLineOverride = () => {
+    setLineOverride(toggleTriState(lineOverride))
   }
 
   if (loading)
@@ -128,15 +150,23 @@ const AltoViewer: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-40 overflow-y-auto mb-4">
             <TagFilterSection
               title="Region Types"
-              tags={Object.values(altoData.tags).filter((tag) => tag.type === 'region')}
+              tags={Object.values(altoData.tags).filter(
+                (tag) => tag.type === 'region'
+              )}
               visibleTags={visibleTags}
               onToggleTag={toggleTag}
+              overrideState={regionOverride}
+              onToggleOverride={handleRegionOverride}
             />
             <TagFilterSection
               title="Line Types"
-              tags={Object.values(altoData.tags).filter((tag) => tag.type === 'type')}
+              tags={Object.values(altoData.tags).filter(
+                (tag) => tag.type === 'type'
+              )}
               visibleTags={visibleTags}
               onToggleTag={toggleTag}
+              overrideState={lineOverride}
+              onToggleOverride={handleLineOverride}
             />
           </div>
         )}
