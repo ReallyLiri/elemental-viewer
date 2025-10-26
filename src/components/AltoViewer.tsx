@@ -27,7 +27,6 @@ const AltoViewer: React.FC = () => {
   const [lineOverride, setLineOverride] = useState<boolean | null>(null)
   const [zoomLevel, setZoomLevel] = useState(1)
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 })
-  const [focusControls, setFocusControls] = useState(true)
   const [moveMode, setMoveMode] = useState(false)
 
   useEffect(() => {
@@ -119,11 +118,11 @@ const AltoViewer: React.FC = () => {
   }
 
   const handleZoomIn = () => {
-    setZoomLevel(prev => Math.min(prev * 1.2, 5))
+    setZoomLevel((prev) => Math.min(prev * 1.2, 5))
   }
 
   const handleZoomOut = () => {
-    setZoomLevel(prev => Math.max(prev / 1.2, 0.2))
+    setZoomLevel((prev) => Math.max(prev / 1.2, 0.2))
   }
 
   const handleResetZoom = () => {
@@ -133,13 +132,13 @@ const AltoViewer: React.FC = () => {
   }
 
   const toggleMoveMode = () => {
-    setMoveMode(prev => !prev)
+    setMoveMode((prev) => !prev)
   }
 
   const handlePan = (deltaX: number, deltaY: number) => {
-    setPanOffset(prev => ({
+    setPanOffset((prev) => ({
       x: prev.x + deltaX,
-      y: prev.y + deltaY
+      y: prev.y + deltaY,
     }))
   }
 
@@ -163,26 +162,17 @@ const AltoViewer: React.FC = () => {
     )
 
   return (
-    <div className="h-screen flex flex-col overscroll-none">
+    <div className="h-screen flex flex-col">
       <div className="bg-gray-100 p-4 border-b">
         <div className="flex items-center justify-between mb-4">
           <h1 className="text-2xl font-bold">ALTO Viewer</h1>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setFocusControls(!focusControls)}
-              className="text-sm text-gray-600 hover:text-gray-800 cursor-pointer"
-              title="Toggle focus controls"
-            >
-              {focusControls ? 'Hide Focus' : 'Show Focus'}
-            </button>
-            <button
-              onClick={() => setFiltersExpanded(!filtersExpanded)}
-              className="text-sm text-gray-600 hover:text-gray-800 cursor-pointer"
-              title="Toggle filters"
-            >
-              {filtersExpanded ? 'Hide Filters' : 'Show Filters'}
-            </button>
-          </div>
+          <button
+            onClick={() => setFiltersExpanded(!filtersExpanded)}
+            className="text-sm text-gray-600 hover:text-gray-800 cursor-pointer"
+            title="Toggle filters"
+          >
+            {filtersExpanded ? 'Hide Filters' : 'Show Filters'}
+          </button>
         </div>
 
         {filtersExpanded && (
@@ -211,18 +201,16 @@ const AltoViewer: React.FC = () => {
         )}
 
         <div className="flex items-center justify-center gap-4">
-          {focusControls && (
-            <FocusControls
-              zoomLevel={zoomLevel}
-              moveMode={moveMode}
-              onZoomIn={handleZoomIn}
-              onZoomOut={handleZoomOut}
-              onResetZoom={handleResetZoom}
-              onToggleMoveMode={toggleMoveMode}
-            />
-          )}
+          <FocusControls
+            zoomLevel={zoomLevel}
+            moveMode={moveMode}
+            onZoomIn={handleZoomIn}
+            onZoomOut={handleZoomOut}
+            onResetZoom={handleResetZoom}
+            onToggleMoveMode={toggleMoveMode}
+          />
 
-          {focusControls && availablePages.length > 0 && (
+          {availablePages.length > 0 && (
             <div className="w-px h-6 bg-gray-300"></div>
           )}
 
@@ -270,7 +258,7 @@ const AltoViewer: React.FC = () => {
                 const deltaY = moveEvent.clientY - startY
                 setPanOffset({
                   x: startPanX + deltaX,
-                  y: startPanY + deltaY
+                  y: startPanY + deltaY,
                 })
               }
 
@@ -285,7 +273,7 @@ const AltoViewer: React.FC = () => {
             style={{
               cursor: moveMode ? 'grab' : 'default',
               outline: moveMode ? '2px solid #3b82f6' : 'none',
-              outlineOffset: moveMode ? '2px' : '0'
+              outlineOffset: moveMode ? '2px' : '0',
             }}
           >
             <img
@@ -330,7 +318,7 @@ const AltoViewer: React.FC = () => {
                 const deltaY = moveEvent.clientY - startY
                 setPanOffset({
                   x: startPanX + deltaX,
-                  y: startPanY + deltaY
+                  y: startPanY + deltaY,
                 })
               }
 
@@ -345,7 +333,7 @@ const AltoViewer: React.FC = () => {
             style={{
               cursor: moveMode ? 'grab' : 'default',
               outline: moveMode ? '2px solid #3b82f6' : 'none',
-              outlineOffset: moveMode ? '2px' : '0'
+              outlineOffset: moveMode ? '2px' : '0',
             }}
           >
             {imageDisplaySize.width > 0 && (
