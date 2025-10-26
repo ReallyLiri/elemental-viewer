@@ -1,18 +1,18 @@
-import React from 'react';
-import { Region } from '../types/alto';
+import React from 'react'
+import { Region } from '../types/alto'
 
 interface RegionCropProps {
-  region: Region;
-  imageScale: number;
-  imageDisplaySize: { width: number; height: number };
-  imageSrc: string;
+  region: Region
+  imageScale: number
+  imageDisplaySize: { width: number; height: number }
+  imageSrc: string
 }
 
 const RegionCrop: React.FC<RegionCropProps> = ({
   region,
   imageScale,
   imageDisplaySize,
-  imageSrc
+  imageSrc,
 }) => {
   return (
     <div
@@ -35,11 +35,11 @@ const RegionCrop: React.FC<RegionCropProps> = ({
           backgroundImage: `url(${imageSrc})`,
           backgroundSize: `${imageDisplaySize.width}px ${imageDisplaySize.height}px`,
           backgroundPosition: '0 0',
-          backgroundRepeat: 'no-repeat'
+          backgroundRepeat: 'no-repeat',
         }}
       />
     </div>
-  );
-};
+  )
+}
 
-export default RegionCrop;
+export default RegionCrop

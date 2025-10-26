@@ -1,15 +1,18 @@
-import React from 'react';
-import { StringElement } from '../types/alto';
+import React from 'react'
+import { StringElement } from '../types/alto'
 
 interface StringRendererProps {
-  stringElement: StringElement;
-  imageScale: number;
+  stringElement: StringElement
+  imageScale: number
 }
 
-const StringRenderer: React.FC<StringRendererProps> = ({ stringElement, imageScale }) => {
+const StringRenderer: React.FC<StringRendererProps> = ({
+  stringElement,
+  imageScale,
+}) => {
   return (
     <span
-      className="absolute text-black cursor-pointer hover:bg-yellow-200 z-10"
+      className="absolute text-black hover:bg-yellow-200 z-10"
       style={{
         left: `${stringElement.hpos * imageScale}px`,
         top: `${stringElement.vpos * imageScale}px`,
@@ -20,7 +23,7 @@ const StringRenderer: React.FC<StringRendererProps> = ({ stringElement, imageSca
     >
       {stringElement.content}
     </span>
-  );
-};
+  )
+}
 
-export default StringRenderer;
+export default StringRenderer

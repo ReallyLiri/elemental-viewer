@@ -169,7 +169,7 @@ const AltoViewer: React.FC = () => {
 
       <div className="flex-1 flex">
         <div className="w-1/2 relative overflow-auto bg-gray-50 p-4">
-          <div className="relative w-full h-full flex items-center justify-center">
+          <div className="relative w-full h-full flex items-center justify-center group">
             <img
               ref={imageRef}
               src={availablePages[currentPageIndex]?.imagePath}
@@ -177,6 +177,18 @@ const AltoViewer: React.FC = () => {
               className="max-w-full max-h-full w-auto h-auto"
               onLoad={handleImageLoad}
             />
+            <button
+              onClick={() =>
+                window.open(
+                  availablePages[currentPageIndex]?.imagePath,
+                  '_blank'
+                )
+              }
+              className="absolute top-4 right-4 bg-black bg-opacity-50 text-white px-2 py-1 text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+              title="View full size"
+            >
+              View Full
+            </button>
           </div>
         </div>
 
