@@ -2,5 +2,6 @@
 node_modules
 .DS_Store
 dist
-public/res
+public/res/
 public/pages.json
+!public/res/.gitkeep
