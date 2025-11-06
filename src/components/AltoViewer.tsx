@@ -42,6 +42,11 @@ const AltoViewer: React.FC = () => {
   const loadAvailablePages = async () => {
     try {
       const pages = await fetchAvailablePages()
+      if (pages.length === 0) {
+        setError('No available pages found')
+        setLoading(false)
+        return
+      }
       setAvailablePages(pages)
     } catch (err) {
       setError('Failed to load available pages')
@@ -360,23 +365,42 @@ const AltoViewer: React.FC = () => {
                     )
                 )}
 
-                {altoData.textBlocks.map((block) =>
-                  block.textLines.map(
-                    (line) =>
-                      isElementVisible(line.tagrefs) &&
-                      line.strings.map(
-                        (str) =>
-                          isElementVisible(str.tagrefs) && (
-                            <StringRenderer
-                              key={str.id}
-                              stringElement={str}
-                              imageScale={imageScale}
-                              tags={altoData.tags}
-                            />
-                          )
-                      )
-                  )
-                )}
+                {altoData.textBlocks.map((block) => (
+                  <div key={`textblock-${block.id}`}>
+                    {block.hpos !== undefined &&
+                      block.vpos !== undefined &&
+                      block.width !== undefined &&
+                      block.height !== undefined && (
+                        <div
+                          style={{
+                            position: 'absolute',
+                            left: `${block.hpos * imageScale}px`,
+                            top: `${block.vpos * imageScale}px`,
+                            width: `${block.width * imageScale}px`,
+                            height: `${block.height * imageScale}px`,
+                            border: '1px solid #3b82f6',
+                            pointerEvents: 'none',
+                            zIndex: 1,
+                          }}
+                        />
+                      )}
+                    {block.textLines.map(
+                      (line) =>
+                        isElementVisible(line.tagrefs) &&
+                        line.strings.map(
+                          (str) =>
+                            isElementVisible(str.tagrefs) && (
+                              <StringRenderer
+                                key={str.id}
+                                stringElement={str}
+                                imageScale={imageScale}
+                                tags={altoData.tags}
+                              />
+                            )
+                        )
+                    )}
+                  </div>
+                ))}
               </div>
             )}
           </div>
