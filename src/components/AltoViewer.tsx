@@ -293,7 +293,11 @@ const AltoViewer: React.FC = () => {
               }}
               data-xml-tag={altoData.imageInfo?.xmlNodeInfo?.tagName || ''}
               data-xml-parent={altoData.imageInfo?.xmlNodeInfo?.parentId || ''}
-              data-xml-attributes={altoData.imageInfo?.xmlNodeInfo ? JSON.stringify(altoData.imageInfo.xmlNodeInfo.attributes) : ''}
+              data-xml-attributes={
+                altoData.imageInfo?.xmlNodeInfo
+                  ? JSON.stringify(altoData.imageInfo.xmlNodeInfo.attributes)
+                  : ''
+              }
             />
             <button
               onClick={() =>

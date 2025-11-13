@@ -32,7 +32,6 @@ const RegionCrop: React.FC<RegionCropProps> = ({
     }
   }
 
-
   return (
     <div
       className="absolute overflow-hidden border border-gray-300 group"
@@ -47,7 +46,9 @@ const RegionCrop: React.FC<RegionCropProps> = ({
       data-xml-tag={region.xmlNodeInfo?.tagName || ''}
       data-xml-id={region.xmlNodeInfo?.attributes.ID || ''}
       data-xml-parent={region.xmlNodeInfo?.parentId || ''}
-      data-xml-attributes={region.xmlNodeInfo ? JSON.stringify(region.xmlNodeInfo.attributes) : ''}
+      data-xml-attributes={
+        region.xmlNodeInfo ? JSON.stringify(region.xmlNodeInfo.attributes) : ''
+      }
     >
       <div
         className="absolute"

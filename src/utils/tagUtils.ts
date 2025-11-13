@@ -1,6 +1,9 @@
 import { Tag } from '../types/alto'
 
-export const getTagDisplayNames = (tagrefs?: string[], tags?: Record<string, Tag>): string => {
+export const getTagDisplayNames = (
+  tagrefs?: string[],
+  tags?: Record<string, Tag>
+): string => {
   if (!tagrefs || tagrefs.length === 0 || !tags) {
     return ''
   }

@@ -32,7 +32,11 @@ const StringRenderer: React.FC<StringRendererProps> = ({
       data-xml-id={stringElement.xmlNodeInfo?.attributes.ID || ''}
       data-xml-parent-line={stringElement.xmlNodeInfo?.parentLineId || ''}
       data-xml-parent-block={stringElement.xmlNodeInfo?.parentBlockId || ''}
-      data-xml-attributes={stringElement.xmlNodeInfo ? JSON.stringify(stringElement.xmlNodeInfo.attributes) : ''}
+      data-xml-attributes={
+        stringElement.xmlNodeInfo
+          ? JSON.stringify(stringElement.xmlNodeInfo.attributes)
+          : ''
+      }
     >
       {stringElement.content}
     </span>
