@@ -28,6 +28,11 @@ const StringRenderer: React.FC<StringRendererProps> = ({
       }}
       title={`String: ${stringElement.content} (${getTagDisplayNames(stringElement.tagrefs, tags)})`}
       data-tagrefs={stringElement.tagrefs?.join(' ') || ''}
+      data-xml-tag={stringElement.xmlNodeInfo?.tagName || ''}
+      data-xml-id={stringElement.xmlNodeInfo?.attributes.ID || ''}
+      data-xml-parent-line={stringElement.xmlNodeInfo?.parentLineId || ''}
+      data-xml-parent-block={stringElement.xmlNodeInfo?.parentBlockId || ''}
+      data-xml-attributes={stringElement.xmlNodeInfo ? JSON.stringify(stringElement.xmlNodeInfo.attributes) : ''}
     >
       {stringElement.content}
     </span>

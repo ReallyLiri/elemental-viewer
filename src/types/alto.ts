@@ -7,6 +7,12 @@ export interface StringElement {
   height: number;
   wc?: number;
   tagrefs?: string[];
+  xmlNodeInfo?: {
+    tagName: string;
+    attributes: Record<string, string>;
+    parentLineId: string;
+    parentBlockId: string;
+  };
 }
 
 export interface TextLine {
@@ -38,6 +44,11 @@ export interface Region {
   height: number;
   tagrefs?: string[];
   type: string;
+  xmlNodeInfo?: {
+    tagName: string;
+    attributes: Record<string, string>;
+    parentId?: string;
+  };
 }
 
 export interface Tag {
@@ -54,6 +65,13 @@ export interface AltoData {
   tags: Record<string, Tag>;
   textBlocks: TextBlock[];
   regions: Region[];
+  imageInfo?: {
+    xmlNodeInfo?: {
+      tagName: string;
+      attributes: Record<string, string>;
+      parentId?: string;
+    };
+  };
 }
 
 export interface PageInfo {

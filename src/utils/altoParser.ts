@@ -22,6 +22,18 @@ export const parseAltoXML = (xmlDoc: Document): AltoData => {
   const sourceImage = alto.querySelector('sourceImageInformation fileName')
   const imageName = sourceImage?.textContent || 'page_001.jpg'
 
+  const sourceImageInfo = alto.querySelector('sourceImageInformation')
+  const imageInfo = sourceImageInfo ? {
+    xmlNodeInfo: {
+      tagName: sourceImageInfo.tagName,
+      attributes: Array.from(sourceImageInfo.attributes).reduce((acc, attr) => {
+        acc[attr.name] = attr.value;
+        return acc;
+      }, {} as Record<string, string>),
+      parentId: sourceImageInfo.parentElement?.getAttribute('ID') || ''
+    }
+  } : undefined
+
   const tags: Tag[] = Array.from(alto.querySelectorAll('Tags OtherTag')).map(
     (tag) => ({
       id: tag.getAttribute('ID') || '',
@@ -56,6 +68,15 @@ export const parseAltoXML = (xmlDoc: Document): AltoData => {
           height: parseInt(str.getAttribute('HEIGHT') || '0'),
           wc: parseFloat(str.getAttribute('WC') || '0'),
           tagrefs: lineTagrefs,
+          xmlNodeInfo: {
+            tagName: str.tagName,
+            attributes: Array.from(str.attributes).reduce((acc, attr) => {
+              acc[attr.name] = attr.value;
+              return acc;
+            }, {} as Record<string, string>),
+            parentLineId: parentLine?.getAttribute('ID') || '',
+            parentBlockId: str.closest('TextBlock')?.getAttribute('ID') || ''
+          }
         }
       })
 
@@ -111,6 +132,14 @@ export const parseAltoXML = (xmlDoc: Document): AltoData => {
           height: parseInt(element.getAttribute('HEIGHT') || '0'),
           tagrefs,
           type: element.tagName,
+          xmlNodeInfo: {
+            tagName: element.tagName,
+            attributes: Array.from(element.attributes).reduce((acc, attr) => {
+              acc[attr.name] = attr.value;
+              return acc;
+            }, {} as Record<string, string>),
+            parentId: element.parentElement?.getAttribute('ID') || ''
+          }
         }
       }
       return null
@@ -146,5 +175,6 @@ export const parseAltoXML = (xmlDoc: Document): AltoData => {
     tags: tagsRecord,
     textBlocks,
     regions,
+    imageInfo,
   }
 }

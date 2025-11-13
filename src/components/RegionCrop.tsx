@@ -44,6 +44,10 @@ const RegionCrop: React.FC<RegionCropProps> = ({
       }}
       title={`Region: ${region.type} (${getTagDisplayNames(region.tagrefs, tags)})`}
       data-tagrefs={region.tagrefs?.join(' ') || ''}
+      data-xml-tag={region.xmlNodeInfo?.tagName || ''}
+      data-xml-id={region.xmlNodeInfo?.attributes.ID || ''}
+      data-xml-parent={region.xmlNodeInfo?.parentId || ''}
+      data-xml-attributes={region.xmlNodeInfo ? JSON.stringify(region.xmlNodeInfo.attributes) : ''}
     >
       <div
         className="absolute"
