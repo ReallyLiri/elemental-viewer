@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import TagFilterSection from './TagFilterSection'
 import RegionCrop from './RegionCrop'
 import StringRenderer from './StringRenderer'
+import TextLineRenderer from './TextLineRenderer'
 import FocusControls from './FocusControls'
 import { AltoData, PageInfo } from '../types/alto'
 import { parseAltoXML } from '../utils/altoParser'
@@ -394,16 +395,28 @@ const AltoViewer: React.FC = () => {
                     {block.textLines.map(
                       (line) =>
                         isElementVisible(line.tagrefs) &&
-                        line.strings.map(
-                          (str) =>
-                            isElementVisible(str.tagrefs) && (
-                              <StringRenderer
-                                key={str.id}
-                                stringElement={str}
-                                imageScale={imageScale}
-                                tags={altoData.tags}
-                              />
-                            )
+                        line.hpos !== undefined &&
+                        line.vpos !== undefined &&
+                        line.width !== undefined &&
+                        line.height !== undefined && (
+                          <React.Fragment key={`textline-${line.id}`}>
+                            <TextLineRenderer
+                              line={line}
+                              imageScale={imageScale}
+                              tags={altoData.tags}
+                            />
+                            {line.strings.map(
+                              (str) =>
+                                isElementVisible(str.tagrefs) && (
+                                  <StringRenderer
+                                    key={str.id}
+                                    stringElement={str}
+                                    imageScale={imageScale}
+                                    tags={altoData.tags}
+                                  />
+                                )
+                            )}
+                          </React.Fragment>
                         )
                     )}
                   </div>
